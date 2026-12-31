@@ -3,6 +3,74 @@ import { createGuestSupportHandler } from "./xoxo-guest-support.js";
 const SUPABASE_URL = "https://cxosofpxfmjkrhfabrqc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_TPezCBhcWobUpElquePVwg_WamONWCM";
 
+const XOXO_UPDATE_NOTICE = `
+<style id="xoxo-update-notice-style">
+#xoxo-update-gate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#673a91 0%,#321448 48%,#170b25 100%);color:#fff;text-align:center}
+#xoxo-update-gate[hidden]{display:none!important}
+#xoxo-update-gate .xoxo-update-card{width:min(560px,100%);padding:clamp(26px,5vw,48px);border:1px solid rgba(255,255,255,.2);border-radius:30px;background:rgba(35,15,55,.72);box-shadow:0 24px 80px rgba(0,0,0,.35);backdrop-filter:blur(14px)}
+#xoxo-update-gate .xoxo-update-heart{font-size:48px;margin-bottom:12px}
+#xoxo-update-gate h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0 0 16px;color:#ffe7ff}
+#xoxo-update-gate p{font-size:16px;line-height:1.7;color:#f1e5fa;margin:0 auto 14px;max-width:440px}
+#xoxo-update-gate .xoxo-update-coming{font-weight:800;color:#f8caff;margin-top:22px}
+#xoxo-update-gate .xoxo-update-login{margin-top:26px;border:1px solid #e7b8ff;border-radius:999px;padding:11px 22px;background:linear-gradient(135deg,#c45ce8,#8c50d8);color:white;font-weight:800;cursor:pointer}
+</style>
+<div id="xoxo-update-gate" role="dialog" aria-modal="true" aria-labelledby="xoxo-update-title">
+ <div class="xoxo-update-card"><div class="xoxo-update-heart" aria-hidden="true">💜</div>
+ <h1 id="xoxo-update-title">We're getting a makeover!</h1>
+ <p id="xoxo-update-message">XOXO Avenue is currently undergoing updates as we work on creating a better experience.</p>
+ <p id="xoxo-update-coming">A new chapter is coming. ✨</p>
+ <button type="button" class="xoxo-update-login" id="xoxo-update-login">Already have an account? Log in</button></div>
+</div>
+<script id="xoxo-update-mode-v1">
+(function(){
+ 'use strict';
+ window.XOXO_SIGNUPS_PAUSED=true;
+ var copy={
+ en:{title:"We're getting a makeover!",message:"XOXO Avenue is currently undergoing updates as we work on creating a better experience.",coming:"A new chapter is coming. ✨",login:"Already have an account? Log in",blocked:"New account registration is temporarily unavailable while we update XOXO Avenue."},
+ es:{title:"¡Estamos renovando XOXO Avenue!",message:"Estamos actualizando XOXO Avenue para ofrecerte una experiencia aún mejor.",coming:"Una nueva etapa está por llegar. ✨",login:"¿Ya tienes una cuenta? Inicia sesión",blocked:"Los nuevos registros están temporalmente desactivados mientras actualizamos XOXO Avenue."},
+ "pt-BR":{title:"Estamos renovando!",message:"O XOXO Avenue está passando por atualizações para oferecer uma experiência ainda melhor.",coming:"Uma nova fase está chegando. ✨",login:"Já tem uma conta? Entrar",blocked:"Os novos cadastros estão temporariamente indisponíveis durante a atualização do XOXO Avenue."},
+ fr:{title:"Nous faisons peau neuve !",message:"XOXO Avenue est en cours de mise à jour afin de vous offrir une meilleure expérience.",coming:"Un nouveau chapitre arrive. ✨",login:"Vous avez déjà un compte ? Connexion",blocked:"Les nouvelles inscriptions sont temporairement suspendues pendant la mise à jour de XOXO Avenue."},
+ pl:{title:"Odświeżamy XOXO Avenue!",message:"Aktualizujemy XOXO Avenue, aby zapewnić jeszcze lepsze wrażenia.",coming:"Nadchodzi nowy rozdział. ✨",login:"Masz już konto? Zaloguj się",blocked:"Nowa rejestracja jest tymczasowo niedostępna podczas aktualizacji XOXO Avenue."},
+ de:{title:"Wir gestalten alles neu!",message:"XOXO Avenue wird derzeit aktualisiert, damit wir ein noch besseres Erlebnis bieten können.",coming:"Ein neues Kapitel beginnt bald. ✨",login:"Du hast bereits ein Konto? Anmelden",blocked:"Neue Registrierungen sind während der Aktualisierung von XOXO Avenue vorübergehend nicht möglich."},
+ nb:{title:"Vi fornyer XOXO Avenue!",message:"XOXO Avenue oppdateres for å gi deg en enda bedre opplevelse.",coming:"Et nytt kapittel er på vei. ✨",login:"Har du allerede en konto? Logg inn",blocked:"Nye registreringer er midlertidig stengt mens XOXO Avenue oppdateres."},
+ cs:{title:"Vylepšujeme XOXO Avenue!",message:"XOXO Avenue právě aktualizujeme, abychom vám nabídli ještě lepší zážitek.",coming:"Brzy začne nová kapitola. ✨",login:"Už máte účet? Přihlaste se",blocked:"Nové registrace jsou během aktualizace XOXO Avenue dočasně pozastaveny."},
+ sv:{title:"Vi förnyar XOXO Avenue!",message:"XOXO Avenue uppdateras just nu för att ge dig en ännu bättre upplevelse.",coming:"Ett nytt kapitel är på väg. ✨",login:"Har du redan ett konto? Logga in",blocked:"Nya registreringar är tillfälligt pausade medan XOXO Avenue uppdateras."},
+ it:{title:"Stiamo rinnovando XOXO Avenue!",message:"XOXO Avenue è in fase di aggiornamento per offrirti un'esperienza ancora migliore.",coming:"Un nuovo capitolo sta arrivando. ✨",login:"Hai già un account? Accedi",blocked:"Le nuove registrazioni sono temporaneamente sospese durante l'aggiornamento di XOXO Avenue."}
+ };
+ var lang="en";try{lang=localStorage.getItem("friendhub_language")||"en"}catch(e){}
+ if(lang==="pt")lang="pt-BR";if(lang==="no")lang="nb";var t=copy[lang]||copy.en;
+ var gate=document.getElementById("xoxo-update-gate");
+ if(gate){
+  document.getElementById("xoxo-update-title").textContent=t.title;
+  document.getElementById("xoxo-update-message").textContent=t.message;
+  document.getElementById("xoxo-update-coming").textContent=t.coming;
+  document.getElementById("xoxo-update-login").textContent=t.login;
+  document.getElementById("xoxo-update-login").addEventListener("click",function(){gate.hidden=true;if(typeof window.openAuth==="function")window.openAuth("login")});
+  if(typeof currentUser!=="undefined"&&currentUser)gate.hidden=true;
+ }
+ window.xoxoUpdateSignupBlockedMessage=function(){return t.blocked};
+ if(typeof window.openAuth==="function"){
+  var oldOpenAuth=window.openAuth;
+  window.openAuth=function(mode){if(mode==="signup"&&window.XOXO_SIGNUPS_PAUSED){if(typeof window.showAuthMessage==="function")window.showAuthMessage(t.blocked,"error");return}return oldOpenAuth.apply(this,arguments)};
+ }
+ if(typeof window.toggleAuthMode==="function"){
+  var oldToggle=window.toggleAuthMode;
+  window.toggleAuthMode=function(){if(window.XOXO_SIGNUPS_PAUSED){if(typeof window.showAuthMessage==="function")window.showAuthMessage(t.blocked,"error");return}return oldToggle.apply(this,arguments)};
+ }
+ if(typeof window.submitAuth==="function"){
+  var oldSubmit=window.submitAuth;
+  window.submitAuth=function(){if(window.XOXO_SIGNUPS_PAUSED){if(typeof window.showAuthMessage==="function")window.showAuthMessage(t.blocked,"error");return}return oldSubmit.apply(this,arguments)};
+ }
+})();
+</script>`;
+function injectXoxoUpdateNotice(response) {
+  return new HTMLRewriter()
+    .on("head", { element(element) { element.append(XOXO_UPDATE_NOTICE.slice(0, XOXO_UPDATE_NOTICE.indexOf("<div id=")), { html: true }); } })
+    .on("body", { element(element) { element.append(XOXO_UPDATE_NOTICE.slice(XOXO_UPDATE_NOTICE.indexOf("<div id=")), { html: true }); } })
+    .transform(response);
+}
+
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -3745,6 +3813,7 @@ export default {
           })
           .transform(page);
       }
+      if (isHtml && request.method === "GET") page = injectXoxoUpdateNotice(page);
 
       const headers = new Headers(page.headers);
       headers.set("X-XOXO-Worker", isUsernameProfile ? "username-profile-client-fallback" : "normal-page");
@@ -3916,6 +3985,8 @@ export default {
         })
         .transform(transformed);
     }
+
+    if (request.method === "GET") transformed = injectXoxoUpdateNotice(transformed);
 
     const headers =
       new Headers(
